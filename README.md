@@ -70,7 +70,7 @@ pnpm dev           # → http://localhost:5173
 ```bash
 pnpm build
 # → dist/index.html  (~39 MB standalone, incluye PGlite WASM inlineado)
-# → dist/trocr.worker-*.js  (~60 MB, solo para OCR offline avanzado — opcional)
+# → dist/trocr.worker-*.js  (~512 KB, solo para OCR offline avanzado — opcional)
 ```
 
 > El `index.html` funciona solo. El worker de TrOCR es opcional: sin él, el OCR usa Tesseract.js (ya inlineado en el HTML).
