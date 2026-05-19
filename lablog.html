@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>LabLog — Cuaderno de Laboratorio Digital</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cp:#534AB7;--cpl:#EEEDFE;--ct:#1D9E75;--ctl:#E1F5EE;
+  --ca:#BA7517;--cal:#FAEEDA;--cr:#A32D2D;--crl:#FCEBEB;
+  --cg:#3B6D11;--cgl:#EAF3DE;--bg:#F7F6F2;--sur:#FFFFFF;
+  --bdr:#E2DFD6;--tx:#1A1A18;--tx2:#5F5E5A;--tx3:#9B9990;--rad:10px;--rsm:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A1A18;--sur:#242422;--bdr:#383836;--tx:#F0EEE8;--tx2:#A8A6A0;--tx3:#646260;
+  --cpl:#26215C;--ctl:#04342C;--cal:#412402;--cgl:#173404;--crl:#501313;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;font-size:15px;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.55}
+#app{max-width:700px;margin:0 auto;padding-bottom:80px}
+.topbar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--sur);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100}
+.logo{font-size:18px;font-weight:700;color:var(--cp);letter-spacing:-.5px;flex:1}
+.logo span{font-weight:400;color:var(--tx3);font-size:14px;margin-left:2px}
+.ib{width:34px;height:34px;border:none;background:transparent;cursor:pointer;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;color:var(--tx2);font-size:17px}
+.ib:hover{background:var(--cpl);color:var(--cp)}
+.bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--bdr);z-index:100;max-width:700px;margin:0 auto}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;font-size:10px;color:var(--tx3);cursor:pointer;border:none;background:transparent;gap:2px;letter-spacing:.01em}
+.ni.on{color:var(--cp);font-weight:600}.ni-ic{font-size:21px;line-height:1}
+.pg{padding:16px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rad);padding:16px;margin-bottom:10px}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ct{font-weight:500;font-size:15px;color:var(--tx);flex:1}
+.bdg{font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px;letter-spacing:.04em;white-space:nowrap}
+.glp{background:var(--ctl);color:var(--ct)}.gmp{background:var(--cpl);color:var(--cp)}.iso{background:var(--cal);color:var(--ca)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:var(--rsm);font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--bdr);background:var(--sur);color:var(--tx);font-family:inherit;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--cpl);border-color:var(--cp);color:var(--cp)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnp{background:var(--cp);color:#fff;border-color:var(--cp)}.btnp:hover{background:#3C3489;border-color:#3C3489;color:#fff}
+.btnd{background:var(--crl);color:var(--cr);border-color:transparent}.btnd:hover{background:#F7C1C1;color:var(--cr)}
+.bw{width:100%;justify-content:center}.bsm{padding:6px 11px;font-size:12px}
+.fab{position:fixed;bottom:72px;right:16px;width:52px;height:52px;border-radius:50%;background:var(--cp);color:#fff;font-size:28px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(83,74,183,.45);z-index:99;font-family:inherit}
+.fg{margin-bottom:13px}
+label{display:block;font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bdr);border-radius:var(--rsm);font-size:14px;color:var(--tx);background:var(--sur);font-family:inherit;transition:border-color .12s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cp)}
+textarea{resize:vertical;min-height:80px}
+.ro{background:var(--bg);color:var(--tx2)}
+.req::after{content:' *';color:var(--cr)}
+.sh{font-size:11px;font-weight:700;color:var(--cp);text-transform:uppercase;letter-spacing:.1em;padding:14px 0 8px;border-bottom:1px solid var(--bdr);margin-bottom:12px}
+.oz{border:2px dashed var(--bdr);border-radius:var(--rad);padding:28px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.oz:hover,.oz.dg{border-color:var(--cp);background:var(--cpl)}
+.oz input[type=file]{display:none}
+.oz-ic{font-size:38px;margin-bottom:8px}
+.oz-lb{font-size:14px;color:var(--tx2);font-weight:500}
+.oz-sb{font-size:12px;color:var(--tx3);margin-top:3px}
+.pb{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.pf{height:100%;background:var(--cp);border-radius:3px;transition:width .25s}
+.pl{font-size:12px;color:var(--tx2)}
+.ip{max-width:100%;max-height:220px;border-radius:var(--rsm);margin:10px 0;object-fit:contain;display:block}
+.mt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}
+.mt th{text-align:left;padding:5px 7px;font-size:10px;font-weight:700;color:var(--tx3);border-bottom:1px solid var(--bdr);letter-spacing:.04em;text-transform:uppercase}
+.mt td{padding:4px 5px;border-bottom:1px solid var(--bdr)}
+.mt input{border:none;background:transparent;padding:3px 4px;width:100%;font-size:13px;color:var(--tx)}
+.mt input:focus{outline:1px solid var(--cp);border-radius:3px;background:var(--cpl)}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.ci:last-child{border-bottom:none}
+.ci input[type=checkbox]{width:17px;height:17px;accent-color:var(--cp);margin-top:3px;flex-shrink:0;cursor:pointer}
+.cx{font-size:13px;color:var(--tx);flex:1;line-height:1.5}
+.sb{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:var(--rsm);font-size:13px;margin-bottom:10px}
+.sw{background:var(--cal);color:var(--ca)}.sok{background:var(--cgl);color:var(--cg)}.si{background:var(--cpl);color:var(--cp)}
+.ei{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--bdr);cursor:pointer}
+.ei:hover{opacity:.72}.ei:last-child{border-bottom:none}
+.en{font-size:11px;font-weight:600;color:var(--tx3);min-width:64px;padding-top:2px;font-family:monospace}
+.eb{flex:1}.et{font-size:14px;font-weight:500;color:var(--tx)}.em{font-size:12px;color:var(--tx3);margin-top:2px}
+.sv{border:1px solid var(--bdr);border-radius:var(--rsm);padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--bg)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--cpl);color:var(--cp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.empty{text-align:center;padding:44px 20px;color:var(--tx3)}
+.eic{font-size:44px;margin-bottom:10px}
+.steps{display:flex;gap:5px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.st{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--bdr);color:var(--tx3);white-space:nowrap}
+.st.dn{background:var(--ctl);color:var(--ct);border-color:transparent}
+.st.ac{background:var(--cp);color:#fff;border-color:transparent}
+.sn{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;background:rgba(255,255,255,.25)}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#1A1A18;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:500;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+.nchip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.psec{border-left:3px solid var(--cp);padding:8px 12px;margin-bottom:8px;border-radius:0 var(--rsm) var(--rsm) 0;background:var(--bg)}
+.psec-lbl{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.psec-val{font-size:13px;color:var(--tx);line-height:1.5;white-space:pre-wrap;max-height:76px;overflow:hidden}
+.voz-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 14px;border:2px dashed var(--bdr);border-radius:var(--rad);background:transparent;cursor:not-allowed;opacity:.5;flex-shrink:0;font-family:inherit}
+@media print{.topbar,.bnav,.fab,.np{display:none!important}#app{max-width:100%;padding:0}.card{break-inside:avoid;border:none;box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/3.2.4/dexie.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+'use strict';
+
+/* ── TRANSLATIONS ─────────────────────────────────────────────────────────── */
+const TR = {
+es:{
+  appname:'LabLog',dash:'Proyectos',newentry:'Nueva Entrada',search:'Buscar',cfg:'Ajustes',
+  newprj:'Nuevo Proyecto',noproj:'Sin proyectos aún',noprojs:'Crea tu primer proyecto de laboratorio',
+  pname:'Nombre del proyecto',norm:'Normativa',createprj:'Crear proyecto',
+  entries:'Entradas',noent:'Sin entradas',noents:'Registra tu primer experimento',
+  scap:'Captura',sform:'Formulario',schk:'Verificación',ssign:'Firmar',
+  ocrtit:'Captura desde foto (opcional)',ocrtp:'Toca para tomar foto o subir imagen',
+  ocrsb:'Soporta fotos de notas manuscritas e impresas · arrastra y suelta',
+  ocrproc:'Procesando imagen',ocrdone:'Texto extraído — revisa y edita:',
+  ocrdist:'✦ Distribuir texto en campos',cont:'Continuar',skip:'Omitir',back:'Atrás',
+  cancel:'Cancelar',eid:'N° de entrada',edate:'Fecha y hora',eauth:'Autor',eprj:'Proyecto',
+  etit:'Título del experimento',eobj:'Objetivo / Hipótesis',
+  mats:'Materiales y Reactivos',mn:'Ítem',mq:'Cantidad',ml:'Lote',mx:'Caducidad',ms:'Proveedor',
+  addm:'+ Añadir material',equip:'Equipos utilizados',en2:'Equipo',em:'Modelo/Serie',ec:'Últ. calibración',
+  adde:'+ Añadir equipo',env:'Condiciones Ambientales',et2:'Temperatura (°C)',eh:'Humedad (%)',ep:'Presión (kPa)',
+  proc:'Procedimiento',procph:'Describe el procedimiento paso a paso...',
+  obs:'Observaciones / Resultados',obsph:'Registra observaciones y datos obtenidos...',
+  dev:'Desviaciones / Incidencias',devph:'Documenta cualquier desviación del protocolo...',
+  conc:'Conclusiones',concph:'Conclusiones e interpretación de resultados...',
+  refs:'Referencias / SOPs',refph:'Protocolos, normas o bibliografía consultada...',
+  batch:'N° de lote',pcode:'Código de producto',op:'Operador',verif:'Verificador (2ª firma)',mfgs:'Paso de fabricación',
+  docn:'N° documento',procref:'Ref. proceso',rev:'Revisión',nc:'Ref. no conformidad',
+  chktit:'Lista de verificación GLP/GMP/ISO',
+  signtit:'Firma y cierre',signconf:'Confirmo que la información es verídica y completa',
+  signdate:'Fecha de firma',signbtn:'Firmar y guardar entrada',
+  signed:'Entrada firmada y guardada',cmiss:'Campos requeridos sin completar',
+  cok:'Todos los campos requeridos están completos',
+  uname:'Nombre completo',utit:'Cargo / Título',uinst:'Institución',
+  dnorm:'Normativa por defecto',lang:'Idioma',
+  expdata:'Exportar todos los datos (JSON)',impdata:'Importar datos (JSON)',
+  clrdata:'Borrar todos los datos',clrconf:'¿Seguro? Se eliminarán TODOS los proyectos y entradas.',
+  savecfg:'Guardar ajustes',welcome:'Bienvenido a LabLog',
+  welcomesub:'Cuaderno de laboratorio digital · GLP · GMP · ISO',
+  setup:'Configura tu perfil para comenzar',gostart:'Comenzar →',
+  certrec:'REGISTRO CERTIFICADO DE LABORATORIO',genon:'Generado el',
+  about:'Acerca de',nosrv:'Sin servidor · Sin cuenta requerida',
+  complies:'Cumple con',choosenorm:'¿Qué normativa elegir?',selprj:'Selecciona el proyecto:',
+  titlereq:'⚠ El título es obligatorio',namereq:'⚠ Ingresa tu nombre',
+  prjreq:'⚠ Ingresa el nombre del proyecto',imported:'Datos importados',
+  cleared:'Datos borrados',cfgsaved:'Ajustes guardados',
+  pdfexp:'PDF exportado',distribdone:'✓ Texto distribuido en campos',
+  nores:'Sin resultados',searchph:'Buscar en entradas...',anycase:'Continuar de todos modos',
+  nocal:'Sin fecha',header:'Encabezado',sealed:'Esta entrada se sellará con timestamp inmutable al guardar',
+  contalways:'Continuar de todos modos',
+  reparse:'Re-analizar',structdet:'Estructura detectada',
+  voicesoon:'Dictado por voz — próximamente',
+  nostruct:'Sin estructura clara — el texto irá a Observaciones',
+  applying:'Aplicando al formulario…'
+},
+en:{
+  appname:'LabLog',dash:'Projects',newentry:'New Entry',search:'Search',cfg:'Settings',
+  newprj:'New Project',noproj:'No projects yet',noprojs:'Create your first lab project',
+  pname:'Project name',norm:'Standard',createprj:'Create project',
+  entries:'Entries',noent:'No entries yet',noents:'Record your first experiment',
+  scap:'Capture',sform:'Form',schk:'Review',ssign:'Sign',
+  ocrtit:'Capture from photo (optional)',ocrtp:'Tap to take photo or upload image',
+  ocrsb:'Supports handwritten or printed notes · drag & drop',
+  ocrproc:'Processing image',ocrdone:'Text extracted — review and edit:',
+  ocrdist:'✦ Distribute text to fields',cont:'Continue',skip:'Skip',back:'Back',
+  cancel:'Cancel',eid:'Entry #',edate:'Date & time',eauth:'Author',eprj:'Project',
+  etit:'Experiment title',eobj:'Objective / Hypothesis',
+  mats:'Materials & Reagents',mn:'Item',mq:'Quantity',ml:'Lot',mx:'Expiry',ms:'Supplier',
+  addm:'+ Add material',equip:'Equipment used',en2:'Equipment',em:'Model/Serial',ec:'Last calibration',
+  adde:'+ Add equipment',env:'Environmental Conditions',et2:'Temperature (°C)',eh:'Humidity (%)',ep:'Pressure (kPa)',
+  proc:'Procedure',procph:'Describe procedure step by step...',
+  obs:'Observations / Results',obsph:'Record observations and obtained data...',
+  dev:'Deviations / Incidents',devph:'Document any protocol deviations...',
+  conc:'Conclusions',concph:'Conclusions and results interpretation...',
+  refs:'References / SOPs',refph:'Protocols, standards or bibliography consulted...',
+  batch:'Batch number',pcode:'Product code',op:'Operator',verif:'Verifier (2nd signature)',mfgs:'Manufacturing process step',
+  docn:'Document number',procref:'Process reference',rev:'Revision',nc:'Non-conformance ref.',
+  chktit:'GLP/GMP/ISO Compliance checklist',
+  signtit:'Sign & close',signconf:'I confirm the information is true and complete',
+  signdate:'Signature date',signbtn:'Sign and save entry',
+  signed:'Entry signed and saved',cmiss:'Required fields incomplete',
+  cok:'All required fields complete',
+  uname:'Full name',utit:'Title / Role',uinst:'Institution',
+  dnorm:'Default standard',lang:'Language',
+  expdata:'Export all data (JSON)',impdata:'Import data (JSON)',
+  clrdata:'Clear all data',clrconf:'Are you sure? ALL projects and entries will be deleted.',
+  savecfg:'Save settings',welcome:'Welcome to LabLog',
+  welcomesub:'Digital lab notebook · GLP · GMP · ISO',
+  setup:'Set up your profile to get started',gostart:'Get started →',
+  certrec:'CERTIFIED LABORATORY RECORD',genon:'Generated on',
+  about:'About',nosrv:'No server · No account required',
+  complies:'Compliant with',choosenorm:'Which standard to choose?',selprj:'Select project:',
+  titlereq:'⚠ Title is required',namereq:'⚠ Enter your name',
+  prjreq:'⚠ Enter project name',imported:'Data imported',
+  cleared:'Data cleared',cfgsaved:'Settings saved',
+  pdfexp:'PDF exported',distribdone:'✓ Text distributed to fields',
+  nores:'No results',searchph:'Search entries...',anycase:'Continue anyway',
+  nocal:'No date',header:'Header',sealed:'This entry will be sealed with an immutable timestamp upon saving',
+  contalways:'Continue anyway',
+  reparse:'Re-analyze',structdet:'Detected structure',
+  voicesoon:'Voice dictation — coming soon',
+  nostruct:'No clear structure — text goes to Observations',
+  applying:'Applying to form…'
+}};
+let L='es';
+const t=k=>TR[L][k]||k;
+
+/* ── NORMS ────────────────────────────────────────────────────────────────── */
+const NORMS={
+  GLP:{
+    label:'GLP',cls:'glp',
+    full:{es:'Buenas Prácticas de Laboratorio (OCDE/FDA)',en:'Good Laboratory Practice (OECD/FDA)'},
+    desc:{es:'Investigación científica, estudios preclínicos, análisis académico o regulatorio',en:'Scientific research, preclinical studies, academic or regulatory lab analysis'},
+    chk:[
+      {id:'env',es:'Condiciones ambientales registradas (temperatura, humedad)',en:'Environmental conditions recorded (temperature, humidity)'},
+      {id:'eqcal',es:'Todos los equipos tienen fecha de calibración vigente documentada',en:'All equipment has documented, valid calibration date'},
+      {id:'lots',es:'Todos los reactivos incluyen número de lote y fecha de vencimiento',en:'All reagents include lot number and expiry date'},
+      {id:'proc',es:'Procedimiento detallado, reproducible y con pasos numerados',en:'Detailed, reproducible procedure with numbered steps'},
+      {id:'obs',es:'Observaciones y datos crudos registrados fielmente',en:'Observations and raw data faithfully recorded'},
+      {id:'dev',es:'Desviaciones (si existen) documentadas con causa y acción correctiva',en:'Deviations (if any) documented with cause and corrective action'},
+      {id:'sig',es:'Firma del investigador responsable consignada',en:'Responsible investigator signature provided'},
+    ]
+  },
+  GMP:{
+    label:'GMP',cls:'gmp',
+    full:{es:'Buenas Prácticas de Manufactura (ICH Q7 / EU GMP)',en:'Good Manufacturing Practice (ICH Q7 / EU GMP)'},
+    desc:{es:'Manufactura farmacéutica, producción industrial, control de calidad de lotes',en:'Pharmaceutical manufacturing, industrial production, batch quality control'},
+    chk:[
+      {id:'batch',es:'Número de lote asignado y documentado',en:'Batch number assigned and documented'},
+      {id:'pid',es:'Código de producto / materia prima identificados',en:'Product code / raw material identified'},
+      {id:'op',es:'Operador identificado, autorizado y registrado',en:'Operator identified, authorized and recorded'},
+      {id:'verif',es:'Segunda firma de verificación/revisión registrada',en:'Second verification/review signature recorded'},
+      {id:'env',es:'Condiciones ambientales dentro de especificación (T°, HR, presión diferencial)',en:'Environmental conditions within specification (temp, RH, differential pressure)'},
+      {id:'eqq',es:'Equipos con calificación IQ/OQ/PQ vigente y registrada',en:'Equipment with valid and recorded IQ/OQ/PQ qualification'},
+      {id:'dev',es:'Desviaciones, OOT u OOS documentadas según procedimiento',en:'Deviations, OOT or OOS documented per procedure'},
+      {id:'sop',es:'Referencia al SOP / MFR / instrucción de trabajo utilizada',en:'Reference to SOP / MFR / work instruction used'},
+    ]
+  },
+  ISO:{
+    label:'ISO 9001',cls:'iso',
+    full:{es:'Sistema de Gestión de Calidad ISO 9001:2015',en:'Quality Management System ISO 9001:2015'},
+    desc:{es:'Laboratorios de ensayo/calibración, gestión de calidad, auditorías internas',en:'Testing/calibration labs, quality management, internal audits'},
+    chk:[
+      {id:'docn',es:'Número de documento controlado asignado (según sistema documental)',en:'Controlled document number assigned (per document system)'},
+      {id:'pref',es:'Proceso referenciado en el mapa de procesos del SGC',en:'Process referenced in QMS process map'},
+      {id:'proc',es:'Procedimiento conforme al proceso documentado en el SGC',en:'Procedure conforms to QMS documented process'},
+      {id:'nc',es:'No conformidades verificadas, referenciadas o descartadas explícitamente',en:'Non-conformances checked, referenced or explicitly ruled out'},
+      {id:'creq',es:'Requisitos del cliente y/o de la norma satisfechos',en:'Customer and/or standard requirements met'},
+      {id:'appr',es:'Aprobación del responsable de calidad registrada',en:'Quality manager approval recorded'},
+    ]
+  }
+};
+
+/* ── DATABASE ─────────────────────────────────────────────────────────────── */
+const db=new Dexie('LabLogDB');
+db.version(1).stores({settings:'key',projects:'++id,name,norm,created',entries:'++id,projectId,date,signed'});
+
+/* ── STATE ────────────────────────────────────────────────────────────────── */
+let S={user:null,projects:[],curPrj:null,entry:null,ocrTxt:'',parsedOCR:null,step:0};
+let _ocrImg=null;
+
+/* ── UTILS ────────────────────────────────────────────────────────────────── */
+const now=()=>new Date().toISOString();
+function fd(iso){
+  if(!iso)return'';
+  return new Date(iso).toLocaleString(L==='es'?'es-MX':'en-US',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function ini(n){return(n||'?').split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);}
+function gnum(pid,cnt){const y=new Date().getFullYear();return`${String(pid).padStart(2,'0')}-${y}-${String(cnt+1).padStart(4,'0')}`;}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}
+const $=id=>document.getElementById(id);
+function render(html){document.getElementById('app').innerHTML=html;}
+
+/* ── BOOT ─────────────────────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded',async()=>{
+  const saved=await db.settings.get('user');
+  S.user=saved?saved.value:null;
+  if(S.user){L=localStorage.getItem('ll_lang')||S.user.lang||'es';}
+  else{L=localStorage.getItem('ll_lang')||'es';}
+  await loadPrjs();
+  if(!S.user){renderOB();return;}
+  window.addEventListener('hashchange',route);
+  route();
+});
+function route(){
+  const h=location.hash||'#home';
+  if(h==='#home')renderHome();
+  else if(h==='#newprj')renderNewPrj();
+  else if(h.startsWith('#prj/'))renderPrj(parseInt(h.split('/')[1]));
+  else if(h==='#newentry')renderNewEntry();
+  else if(h.startsWith('#e/'))renderEntry(parseInt(h.split('/')[1]));
+  else if(h==='#cfg')renderCfg();
+  else if(h==='#search')renderSearch();
+  else renderHome();
+}
+async function loadPrjs(){S.projects=await db.projects.orderBy('created').reverse().toArray();}
+
+/* ── SHELL ────────────────────────────────────────────────────────────────── */
+function shell(content){
+  const h=location.hash||'#home';
+  const nav=[
+    {hash:'#home',ic:'⊞',lbl:t('dash')},
+    {hash:'#newentry',ic:'+',lbl:t('newentry'),big:true},
+    {hash:'#search',ic:'⌕',lbl:t('search')},
+    {hash:'#cfg',ic:'⚙',lbl:t('cfg')},
+  ].map(n=>`<button class="ni ${h===n.hash?'on':''}" onclick="location.hash='${n.hash}'"><span class="ni-ic" style="${n.big?'font-size:26px;font-weight:300':''};">${n.ic}</span><span>${n.lbl}</span></button>`).join('');
+  return`<div class="topbar"><div class="logo">Lab<span>Log</span></div><button class="ib" onclick="toggleL()" title="ES/EN">🌐</button></div><div class="pg">${content}</div><nav class="bnav">${nav}</nav>`;
+}
+function toggleL(){L=L==='es'?'en':'es';localStorage.setItem('ll_lang',L);route();}
+
+/* ── ONBOARDING ───────────────────────────────────────────────────────────── */
+function renderOB(){
+  render(`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div style="max-width:370px;width:100%">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:52px;margin-bottom:10px">🔬</div>
+      <h1 style="font-size:22px;font-weight:700;color:var(--cp);margin-bottom:5px">${t('welcome')}</h1>
+      <p style="color:var(--tx2);font-size:13px">${t('welcomesub')}</p>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;color:var(--tx2);margin-bottom:14px">${t('setup')}</p>
+      <div class="fg"><label class="req">${t('uname')}</label><input id="ob-n" placeholder="Dr. Ana García / Carlos López"></div>
+      <div class="fg"><label>${t('utit')}</label><input id="ob-t" placeholder="Investigador/a Principal"></div>
+      <div class="fg"><label>${t('uinst')}</label><input id="ob-i" placeholder="UNAM / Laboratorio Farma X"></div>
+      <div class="fg"><label>${t('dnorm')}</label>
+        <select id="ob-no">
+          ${Object.entries(NORMS).map(([k,v])=>`<option value="${k}">${v.label} — ${v.full[L]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>${t('lang')}</label>
+        <select id="ob-l"><option value="es" ${L==='es'?'selected':''}>Español</option><option value="en" ${L==='en'?'selected':''}>English</option></select>
+      </div>
+      <button class="btn btnp bw" onclick="saveOB()" style="margin-top:4px">${t('gostart')}</button>
+    </div>
+  </div></div>`);
+}
+async function saveOB(){
+  const n=$('ob-n').value.trim();
+  if(!n){toast(t('namereq'));return;}
+  L=$('ob-l').value;localStorage.setItem('ll_lang',L);
+  S.user={name:n,title:$('ob-t').value.trim(),institution:$('ob-i').value.trim(),norm:$('ob-no').value,lang:L};
+  await db.settings.put({key:'user',value:S.user});
+  await loadPrjs();
+  window.addEventListener('hashchange',route);
+  location.hash='#home';
+}
+
+/* ── HOME ─────────────────────────────────────────────────────────────────── */
+async function renderHome(){
+  await loadPrjs();
+  const cards=S.projects.length?S.projects.map(p=>{
+    const nm=NORMS[p.norm]||NORMS.GLP;
+    return`<div class="card" style="cursor:pointer" onclick="location.hash='#prj/${p.id}'">
+      <div class="ch"><div class="ct">${p.name}</div><span class="bdg ${nm.cls}">${nm.label}</span></div>
+      <div style="font-size:12px;color:var(--tx3)">${fd(p.created)} · <span id="ec${p.id}">…</span></div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="eic">🧪</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:5px">${t('noproj')}</div>
+    <div style="font-size:13px">${t('noprojs')}</div></div>`;
+  render(shell(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <div style="flex:1"><div style="font-size:19px;font-weight:700">${t('dash')}</div>
+      <div style="font-size:12px;color:var(--tx3)">${S.user?.name||''} · ${S.user?.institution||''}</div></div>
+    <button class="btn btnp bsm" onclick="location.hash='#newprj'">+ ${t('newprj')}</button>
+  </div>${cards}`));
+  for(const p of S.projects){
+    const c=await db.entries.where('projectId').equals(p.id).count();
+    const el=$(`ec${p.id}`);if(el)el.textContent=`${c} ${t('entries')}`;
+  }
+}
+
+/* ── NEW PROJECT ──────────────────────────────────────────────────────────── */
+function renderNewPrj(){
+  const normOpts=Object.entries(NORMS).map(([k,v])=>`<option value="${k}" ${S.user?.norm===k?'selected':''}>${v.label} — ${v.full[L]}</option>`).join('');
+  const normCards=Object.entries(NORMS).map(([k,v])=>`
+    <div style="padding:9px 0;border-bottom:1px solid var(--bdr)">
+      <span class="bdg ${v.cls}" style="margin-bottom:4px;display:inline-block">${v.label}</span>
+      <div style="font-size:12px;color:var(--tx2);margin-top:2px">${v.full[L]}</div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">${v.desc[L]}</div>
+    </div>`).join('');
+  render(shell(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+    <button class="ib" onclick="history.back()">←</button>
+    <div style="font-size:17px;font-weight:700">${t('newprj')}</div>
+  </div>
+  <div class="card">
+    <div class="fg"><label class="req">${t('pname')}</label>
+      <input id="pn" placeholder="${L==='es'?'Ej: Síntesis compuestos azólicos':'E.g.: Azole compound synthesis'}"></div>
+    <div class="fg"><label>${t('norm')}</label><select id="pno">${normOpts}</select></div>
+    <div class="fg"><label>${L==='es'?'Descripción (opcional)':'Description (optional)'}</label>
+      <textarea id="pd" rows="2"></textarea></div>
+    <button class="btn btnp bw" onclick="createPrj()">${t('createprj')}</button>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="sh" style="padding-top:0">${t('choosenorm')}</div>${normCards}
+  </div>`));
+}
+async function createPrj(){
+  const n=$('pn').value.trim();
+  if(!n){toast(t('prjreq'));return;}
+  const id=await db.projects.add({name:n,norm:$('pno').value,desc:$('pd').value,created:now()});
+  S.curPrj=id;await loadPrjs();location.hash=`#prj/${id}`;
+}
+
+/* ── PROJECT ──────────────────────────────────────────────────────────────── */
+async function renderPrj(id){
+  S.curPrj=id;
+  const p=await db.projects.get(id);if(!p){location.hash='#home';return;}
+  const entries=await db.entries.where('projectId').equals(id).reverse().sortBy('date');
+  const nm=NORMS[p.norm]||NORMS.GLP;
+  const list=entries.length?`<div>${entries.map(e=>`
+    <div class="ei" onclick="location.hash='#e/${e.id}'">
+      <div class="en">${e.entryNum||('#'+e.id)}</div>
+      <div class="eb">
+        <div class="et">${e.title||(L==='es'?'Sin título':'Untitled')}</div>
+        <div class="em">${fd(e.date)} · ${e.author||''} ${e.signed?'✓':''}</div>
+      </div>
+    </div>`).join('')}</div>`:
+    `<div class="empty" style="padding:28px 0"><div class="eic">📋</div><div>${t('noent')}</div><div style="font-size:12px;margin-top:3px">${t('noents')}</div></div>`;
+  render(shell(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <button class="ib" onclick="location.hash='#home'">←</button>
+    <div style="flex:1">
+      <div style="font-size:17px;font-weight:700">${p.name}</div>
+      <span class="bdg ${nm.cls}">${nm.label} · ${nm.full[L]}</span>
+    </div>
+  </div>
+  <div class="card">${list}</div>
+  <button class="fab" onclick="goNewEntry()">+</button>`));
+}
+function goNewEntry(){S.entry=null;S.ocrTxt='';S.parsedOCR=null;_ocrImg=null;location.hash='#newentry';}
+
+/* ── NEW ENTRY WIZARD ─────────────────────────────────────────────────────── */
+function renderNewEntry(){
+  if(!S.curPrj){renderPrjPicker();return;}
+  if(!S.entry)initEntry().then(()=>renderStep(0));
+  else renderStep(S.step);
+}
+async function initEntry(){
+  const p=await db.projects.get(S.curPrj);
+  const cnt=await db.entries.where('projectId').equals(S.curPrj).count();
+  S.entry={projectId:S.curPrj,projectName:p.name,norm:p.norm,
+    entryNum:gnum(S.curPrj,cnt),date:now(),author:S.user.name,authorTitle:S.user.title||'',
+    title:'',objective:'',
+    materials:[{name:'',qty:'',lot:'',exp:'',supplier:''}],
+    equipment:[{name:'',model:'',cal:''}],
+    env:{temp:'',hum:'',pressure:''},
+    procedure:'',observations:'',deviations:'',conclusions:'',references:'',
+    batch:'',productCode:'',operator:S.user.name,verifier:'',mfgStep:'',
+    docNum:'',processRef:'',revision:'',ncRef:'',
+    checklist:{},images:[],signed:false,signedAt:null,hash:''
+  };
+  S.step=0;
+}
+
+function stepPills(){
+  const steps=[t('scap'),t('sform'),t('schk'),t('ssign')];
+  return`<div class="steps">${steps.map((s,i)=>`
+    <div class="st ${i<S.step?'dn':i===S.step?'ac':''}">
+      <span class="sn">${i<S.step?'✓':i+1}</span>${s}
+    </div>`).join('')}</div>`;
+}
+
+function renderStep(n){
+  S.step=n;
+  const nm=NORMS[S.entry?.norm]||NORMS.GLP;
+  const hdr=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <button class="ib" onclick="${n>0?`renderStep(${n-1})`:`location.hash='#home'`}">←</button>
+    <div style="font-size:16px;font-weight:700;flex:1">${t('newentry')}</div>
+    <span class="bdg ${nm.cls}">${nm.label}</span>
+  </div>${stepPills()}`;
+  let body='';
+  if(n===0)body=stepCapture();
+  else if(n===1)body=stepForm();
+  else if(n===2)body=stepCheck();
+  else body=stepSign();
+  render(shell(hdr+body));
+  if(n===0)restoreOCR();
+}
+
+/* ── OCR ENGINE ───────────────────────────────────────────────────────────── */
+
+function cleanOCR(raw){
+  return raw
+    .replace(/\r\n|\r/g,'\n')
+    .replace(/[ \t]+/g,' ')
+    .replace(/\n{3,}/g,'\n\n')
+    .replace(/^\s+|\s+$/gm,'')
+    .trim();
+}
+
+const _FKEYS=[
+  {field:'objective', keys:['objetivo','hipótesis','hipotesis','propósito','proposito','meta','finalidad','objective','hypothesis','purpose','aim','goal']},
+  {field:'procedure', keys:['procedimiento','metodología','metodologia','método','metodo','protocolo','pasos','técnica','tecnica','procedure','method','methodology','protocol','steps','technique','protocol']},
+  {field:'observations', keys:['observaciones','resultados','datos','mediciones','hallazgos','observations','results','data','measurements','findings','registro']},
+  {field:'conclusions', keys:['conclusiones','conclusión','conclusion','discusión','discusion','análisis','analisis','interpretación','conclusions','discussion','analysis','interpretation']},
+  {field:'deviations', keys:['desviaciones','incidencias','errores','anomalías','anomalias','deviations','incidents','errors','anomalies','issues']},
+];
+
+function _matchField(line){
+  const low=line.toLowerCase().replace(/[:\.\)\d\s#\-]/g,'');
+  for(const {field,keys} of _FKEYS){
+    if(keys.some(k=>low.includes(k.replace(/\s/g,'')))) return field;
+  }
+  return null;
+}
+
+function _isHeader(line){
+  const l=line.trim();
+  if(!l||l.length<2) return false;
+  if(l.endsWith(':')&&l.length<80) return true;
+  const caps=(l.match(/[A-ZÁÉÍÓÚÑ]/g)||[]).length;
+  if(l===l.toUpperCase()&&caps>=3&&l.length<55) return true;
+  if(/^[\d]{1,2}[\.\)]\s+[A-ZÁÉÍÓÚÑA-Z]/.test(l)&&l.length<75) return true;
+  if(/^#{1,3}\s+\S/.test(l)) return true;
+  return false;
+}
+
+function parseOCR(raw){
+  const txt=cleanOCR(raw);
+  const lines=txt.split('\n');
+  const result={title:'',objective:'',procedure:'',observations:'',conclusions:'',deviations:''};
+  const sections=[];
+  let cur={field:null,header:'',lines:[]};
+
+  for(const line of lines){
+    const l=line.trim();
+    if(_isHeader(l)){
+      if(cur.lines.length>0||cur.header) sections.push(cur);
+      cur={field:_matchField(l),header:l,lines:[]};
+    } else {
+      if(l) cur.lines.push(l);
+      else if(cur.lines.length>0) cur.lines.push('');
+    }
+  }
+  if(cur.lines.length>0||cur.header) sections.push(cur);
+
+  const orphaned=[];
+  sections.forEach((s,idx)=>{
+    const content=s.lines.join('\n').trim().replace(/\n{3,}/g,'\n\n');
+    if(!content) return;
+    if(s.field){
+      result[s.field]=result[s.field]?result[s.field]+'\n\n'+content:content;
+    } else if(idx===0){
+      const firstL=s.lines.find(l=>l.trim());
+      if(firstL&&firstL.length<130){
+        result.title=firstL.trim();
+        const rest=s.lines.slice(s.lines.indexOf(firstL)+1).join('\n').trim();
+        if(rest) orphaned.push(rest);
+      } else { orphaned.push(content); }
+    } else { orphaned.push(content); }
+  });
+
+  if(orphaned.length>0){
+    const extra=orphaned.join('\n\n');
+    result.observations=result.observations?result.observations+'\n\n'+extra:extra;
+  }
+
+  // Heuristic: numbered list with no proc header → probably procedure
+  if(!result.procedure&&result.observations){
+    const obsl=result.observations.split('\n');
+    const numL=obsl.filter(l=>/^[\d]+[\.\)]\s/.test(l.trim())).length;
+    if(numL>=3&&numL>obsl.filter(Boolean).length*0.5){
+      result.procedure=result.observations; result.observations='';
+    }
+  }
+  return result;
+}
+
+const _FLABELS={
+  title:      {es:'Título',        en:'Title',        color:'var(--cp)'},
+  objective:  {es:'Objetivo',      en:'Objective',    color:'var(--ct)'},
+  procedure:  {es:'Procedimiento', en:'Procedure',    color:'var(--cp)'},
+  observations:{es:'Observaciones',en:'Observations', color:'var(--ca)'},
+  conclusions:{es:'Conclusiones',  en:'Conclusions',  color:'var(--ct)'},
+  deviations: {es:'Desviaciones',  en:'Deviations',   color:'var(--cr)'},
+};
+
+function renderParsedPrev(parsed){
+  const keys=['title','objective','procedure','observations','conclusions','deviations'];
+  const filled=keys.filter(k=>parsed[k]);
+  if(!filled.length) return `<div style="font-size:12px;color:var(--tx3);padding:8px 0;font-style:italic">${t('nostruct')}</div>`;
+  return`<div style="margin-top:14px">
+    <div class="sh" style="padding-top:0;margin-bottom:8px">${t('structdet')}</div>
+    ${filled.map(k=>{
+      const lb=_FLABELS[k];
+      const val=esc(parsed[k].slice(0,220)+(parsed[k].length>220?'…':''));
+      return`<div class="psec" style="border-left-color:${lb.color}">
+        <div class="psec-lbl">${lb[L]}</div>
+        <div class="psec-val">${val}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function reparseOCR(){
+  const txt=$('otxt')?$('otxt').value:S.ocrTxt;
+  S.ocrTxt=txt;
+  S.parsedOCR=parseOCR(txt);
+  const el=$('oparsed');
+  if(el) el.innerHTML=renderParsedPrev(S.parsedOCR);
+}
+
+function applyOCR(){
+  if(!S.parsedOCR) S.parsedOCR=parseOCR(S.ocrTxt);
+  const p=S.parsedOCR;
+  if(p.title&&!S.entry.title) S.entry.title=p.title;
+  if(p.objective) S.entry.objective=p.objective;
+  if(p.procedure) S.entry.procedure=p.procedure;
+  if(p.observations) S.entry.observations=p.observations;
+  if(p.conclusions) S.entry.conclusions=p.conclusions;
+  if(p.deviations) S.entry.deviations=p.deviations;
+  toast(t('distribdone'));
+  renderStep(1);
+}
+
+// Voice input — architectural hook for future audio dictation
+function startVoice(){ toast(t('voicesoon')); }
+
+/* STEP 0: CAPTURE */
+function stepCapture(){
+  const has=!!S.ocrTxt;
+  return`<div class="card">
+    <div class="sh" style="padding-top:0">${t('ocrtit')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:2px">
+      <div class="oz" id="oz" style="flex:1;min-height:96px" onclick="$('ofile').click()"
+        ondragover="event.preventDefault();this.classList.add('dg')"
+        ondragleave="this.classList.remove('dg')"
+        ondrop="handleDrop(event)">
+        <input type="file" id="ofile" accept="image/*" capture="environment" onchange="handleFile(event)">
+        <div class="oz-ic">📷</div>
+        <div class="oz-lb">${t('ocrtp')}</div>
+        <div class="oz-sb">${t('ocrsb')}</div>
+      </div>
+      <button class="voz-btn" onclick="startVoice()" title="${t('voicesoon')}">
+        <span style="font-size:26px">🎙</span>
+        <span style="font-size:9px;font-weight:700;color:var(--tx3);letter-spacing:.04em">VOZ</span>
+        <span style="font-size:8px;color:var(--tx3)">pronto</span>
+      </button>
+    </div>
+    <div id="oprev" style="display:${has?'block':'none'};margin-top:10px">
+      <img id="oimg" class="ip" ${_ocrImg?`src="${_ocrImg}"`:''}>
+      <div id="oprog" style="display:none">
+        <div class="pb"><div class="pf" id="obar" style="width:0%"></div></div>
+        <div class="pl" id="ostat">${t('ocrproc')}…</div>
+      </div>
+      <div id="ores" style="display:${has?'block':'none'}">
+        <div style="display:flex;align-items:center;gap:8px;margin:10px 0 5px">
+          <p style="font-size:12px;color:var(--tx2);flex:1">${t('ocrdone')}</p>
+          <button class="btn bsm" onclick="reparseOCR()">${t('reparse')}</button>
+        </div>
+        <textarea id="otxt" rows="5" style="font-size:13px" oninput="S.ocrTxt=this.value">${has?esc(S.ocrTxt):''}</textarea>
+        <div id="oparsed">${has&&S.parsedOCR?renderParsedPrev(S.parsedOCR):''}</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn" style="flex:1" onclick="renderStep(1)">${t('skip')}</button>
+    <button class="btn btnp" style="flex:2;display:${has?'flex':'none'}" id="onxt" onclick="applyOCR()">${t('cont')} →</button>
+  </div>`;
+}
+function restoreOCR(){
+  if(_ocrImg&&$('oimg')){
+    $('oprev').style.display='block';
+    $('oimg').src=_ocrImg;
+    if(S.ocrTxt){
+      $('ores').style.display='block';
+      $('otxt').value=S.ocrTxt;
+      if(!S.parsedOCR) S.parsedOCR=parseOCR(S.ocrTxt);
+      if($('oparsed')) $('oparsed').innerHTML=renderParsedPrev(S.parsedOCR);
+      $('onxt')&&($('onxt').style.display='flex');
+    }
+  }
+}
+function handleDrop(e){
+  e.preventDefault();$('oz').classList.remove('dg');
+  const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))procFile(f);
+}
+function handleFile(e){const f=e.target.files[0];if(f)procFile(f);}
+function procFile(file){
+  const r=new FileReader();
+  r.onload=async ev=>{
+    _ocrImg=ev.target.result;
+    $('oprev').style.display='block';
+    $('oimg').src=_ocrImg;
+    $('oprog').style.display='block';
+    $('ores').style.display='none';
+    try{
+      const res=await Tesseract.recognize(_ocrImg,L==='es'?'spa+eng':'eng+spa',{
+        logger:m=>{
+          if(m.status==='recognizing text'){
+            const p=Math.round(m.progress*100);
+            $('obar')&&($('obar').style.width=p+'%');
+            $('ostat')&&($('ostat').textContent=`${t('ocrproc')}… ${p}%`);
+          }
+        }
+      });
+      S.ocrTxt=cleanOCR(res.data.text);
+      S.parsedOCR=parseOCR(S.ocrTxt);
+      $('oprog').style.display='none';
+      $('ores').style.display='block';
+      $('otxt').value=S.ocrTxt;
+      if($('oparsed')) $('oparsed').innerHTML=renderParsedPrev(S.parsedOCR);
+      $('onxt')&&($('onxt').style.display='flex');
+      S.entry.images=[_ocrImg];
+    }catch(err){
+      $('oprog').style.display='none';
+      if($('ostat')) $('ostat').textContent='⚠ Error OCR — '+err.message;
+    }
+  };r.readAsDataURL(file);
+}
+function distrib(){ applyOCR(); } // legacy alias
+
+/* STEP 1: FORM */
+function stepForm(){
+  const e=S.entry,nm=e.norm;
+  function matRow(m,i){return`<tr>
+    <td><input value="${esc(m.name)}" onchange="S.entry.materials[${i}].name=this.value" placeholder="${t('mn')}"></td>
+    <td><input value="${esc(m.qty)}" onchange="S.entry.materials[${i}].qty=this.value" placeholder="100 mL"></td>
+    <td><input value="${esc(m.lot)}" onchange="S.entry.materials[${i}].lot=this.value" placeholder="LOT-001"></td>
+    <td><input value="${esc(m.exp)}" onchange="S.entry.materials[${i}].exp=this.value" placeholder="2025-12"></td>
+    <td><input value="${esc(m.supplier)}" onchange="S.entry.materials[${i}].supplier=this.value" placeholder="Sigma"></td>
+  </tr>`;}
+  function eqRow(q,i){return`<tr>
+    <td><input value="${esc(q.name)}" onchange="S.entry.equipment[${i}].name=this.value" placeholder="${t('en2')}"></td>
+    <td><input value="${esc(q.model)}" onchange="S.entry.equipment[${i}].model=this.value" placeholder="SN-001"></td>
+    <td><input type="date" value="${esc(q.cal)}" onchange="S.entry.equipment[${i}].cal=this.value"></td>
+  </tr>`;}
+  const gmpX=nm==='GMP'?`<div class="sh">${L==='es'?'Identificación GMP':'GMP Identification'}</div>
+    <div class="g2">
+      <div class="fg"><label class="req">${t('batch')}</label><input id="fb" value="${esc(e.batch)}" onchange="S.entry.batch=this.value"></div>
+      <div class="fg"><label>${t('pcode')}</label><input value="${esc(e.productCode)}" onchange="S.entry.productCode=this.value"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>${t('op')}</label><input value="${esc(e.operator)}" onchange="S.entry.operator=this.value"></div>
+      <div class="fg"><label>${t('verif')}</label><input value="${esc(e.verifier)}" onchange="S.entry.verifier=this.value"></div>
+    </div>
+    <div class="fg"><label>${t('mfgs')}</label><input value="${esc(e.mfgStep)}" onchange="S.entry.mfgStep=this.value"></div>`:'';
+  const isoX=nm==='ISO'?`<div class="sh">${L==='es'?'Identificación ISO 9001':'ISO 9001 Identification'}</div>
+    <div class="g2">
+      <div class="fg"><label>${t('docn')}</label><input value="${esc(e.docNum)}" onchange="S.entry.docNum=this.value"></div>
+      <div class="fg"><label>${t('procref')}</label><input value="${esc(e.processRef)}" onchange="S.entry.processRef=this.value"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>${t('rev')}</label><input value="${esc(e.revision)}" onchange="S.entry.revision=this.value"></div>
+      <div class="fg"><label>${t('nc')}</label><input value="${esc(e.ncRef)}" onchange="S.entry.ncRef=this.value"></div>
+    </div>`:'';
+  return`<div class="card">
+    <div class="sh" style="padding-top:0">${t('header')}</div>
+    <div class="g2">
+      <div class="fg"><label>${t('eid')}</label><input value="${esc(e.entryNum)}" class="ro" readonly></div>
+      <div class="fg"><label>${t('edate')}</label><input value="${fd(e.date)}" class="ro" readonly></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>${t('eauth')}</label><input value="${esc(e.author)}" class="ro" readonly></div>
+      <div class="fg"><label>${t('eprj')}</label><input value="${esc(e.projectName)}" class="ro" readonly></div>
+    </div>
+    <div class="fg"><label class="req">${t('etit')}</label>
+      <input id="ft" value="${esc(e.title)}" oninput="S.entry.title=this.value" placeholder="${L==='es'?'Ej: Extracción de ADN plasmídico de E. coli BL21':'E.g.: Plasmid DNA extraction from E. coli BL21'}"></div>
+    <div class="fg"><label>${t('eobj')}</label>
+      <textarea id="fo" oninput="S.entry.objective=this.value" placeholder="${L==='es'?'¿Qué quieres lograr o demostrar?':'What do you aim to achieve or demonstrate?'}">${esc(e.objective)}</textarea></div>
+    ${gmpX}${isoX}
+    <div class="sh">${t('mats')}</div>
+    <div style="overflow-x:auto"><table class="mt"><thead><tr>
+      <th>${t('mn')}</th><th>${t('mq')}</th><th>${t('ml')}</th><th>${t('mx')}</th><th>${t('ms')}</th>
+    </tr></thead><tbody id="mtb">${e.materials.map(matRow).join('')}</tbody></table></div>
+    <button class="btn bsm" onclick="addMat()">${t('addm')}</button>
+    <div class="sh">${t('equip')}</div>
+    <div style="overflow-x:auto"><table class="mt"><thead><tr>
+      <th>${t('en2')}</th><th>${t('em')}</th><th>${t('ec')}</th>
+    </tr></thead><tbody>${e.equipment.map(eqRow).join('')}</tbody></table></div>
+    <button class="btn bsm" onclick="addEq()">${t('adde')}</button>
+    <div class="sh">${t('env')}</div>
+    <div class="g3">
+      <div class="fg"><label>${t('et2')}</label><input type="number" value="${e.env.temp}" onchange="S.entry.env.temp=this.value" placeholder="22"></div>
+      <div class="fg"><label>${t('eh')}</label><input type="number" value="${e.env.hum}" onchange="S.entry.env.hum=this.value" placeholder="55"></div>
+      <div class="fg"><label>${t('ep')}</label><input type="number" value="${e.env.pressure}" onchange="S.entry.env.pressure=this.value" placeholder="101.3"></div>
+    </div>
+    <div class="sh">${t('proc')}</div>
+    <div class="fg"><textarea id="fp" rows="5" oninput="S.entry.procedure=this.value" placeholder="${t('procph')}">${esc(e.procedure)}</textarea></div>
+    <div class="sh">${t('obs')}</div>
+    <div class="fg"><textarea id="fb2" rows="4" oninput="S.entry.observations=this.value" placeholder="${t('obsph')}">${esc(e.observations)}</textarea></div>
+    ${e.images.length?`<details style="margin:6px 0 10px">
+      <summary style="font-size:12px;color:var(--tx2);cursor:pointer;padding:5px 0;user-select:none;list-style:none">📎 ${L==='es'?'Ver imagen adjunta':'View attached image'}</summary>
+      <img src="${e.images[0]}" class="ip">
+    </details>`:''}
+    <div class="sh">${t('dev')}</div>
+    <div class="fg"><textarea id="fdev" rows="2" oninput="S.entry.deviations=this.value" placeholder="${t('devph')}">${esc(e.deviations)}</textarea></div>
+    <div class="sh">${t('conc')}</div>
+    <div class="fg"><textarea id="fconc" rows="3" oninput="S.entry.conclusions=this.value" placeholder="${t('concph')}">${esc(e.conclusions)}</textarea></div>
+    <div class="sh">${t('refs')}</div>
+    <div class="fg"><textarea id="frefs" rows="2" oninput="S.entry.references=this.value" placeholder="${t('refph')}">${esc(e.references)}</textarea></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn btnp bw" onclick="advChk()">${t('cont')} →</button>
+  </div>`;
+}
+function addMat(){
+  syncForm();S.entry.materials.push({name:'',qty:'',lot:'',exp:'',supplier:''});renderStep(1);
+}
+function addEq(){syncForm();S.entry.equipment.push({name:'',model:'',cal:''});renderStep(1);}
+function syncForm(){
+  if($('ft'))  S.entry.title        =$('ft').value;
+  if($('fo'))  S.entry.objective     =$('fo').value;
+  if($('fp'))  S.entry.procedure     =$('fp').value;
+  if($('fb2')) S.entry.observations  =$('fb2').value;
+  if($('fdev'))S.entry.deviations    =$('fdev').value;
+  if($('fconc'))S.entry.conclusions  =$('fconc').value;
+  if($('frefs'))S.entry.references   =$('frefs').value;
+  if($('fb'))  S.entry.batch         =$('fb').value;
+}
+function advChk(){
+  syncForm();
+  if(!S.entry.title.trim()){toast(t('titlereq'));return;}
+  renderStep(2);
+}
+
+/* STEP 2: CHECKLIST */
+function stepCheck(){
+  const nm=NORMS[S.entry.norm]||NORMS.GLP;
+  const items=nm.chk.map(c=>`
+    <div class="ci">
+      <input type="checkbox" id="ck${c.id}" ${S.entry.checklist[c.id]?'checked':''} onchange="S.entry.checklist['${c.id}']=this.checked;updChk()">
+      <div class="cx">${c[L]}</div>
+    </div>`).join('');
+  const tot=nm.chk.length;
+  const don=nm.chk.filter(c=>S.entry.checklist[c.id]).length;
+  const ok=don===tot;
+  return`<div class="card">
+    <div id="clst" class="sb ${ok?'sok':'sw'}">${ok?'✓ '+t('cok'):'⚠ '+don+'/'+tot+' — '+t('cmiss')}</div>
+    <div class="sh" style="padding-top:0">${t('chktit')} · ${nm.label}</div>
+    <div id="cli">${items}</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn" style="flex:1" onclick="renderStep(3)">${t('contalways')}</button>
+    <button class="btn btnp" style="flex:2" id="cnxt" ${ok?'':'disabled'} onclick="renderStep(3)">${t('cont')} →</button>
+  </div>`;
+}
+function updChk(){
+  const nm=NORMS[S.entry.norm]||NORMS.GLP;
+  const tot=nm.chk.length,don=nm.chk.filter(c=>S.entry.checklist[c.id]).length,ok=don===tot;
+  const st=$('clst');if(st){st.className='sb '+(ok?'sok':'sw');st.textContent=ok?'✓ '+t('cok'):'⚠ '+don+'/'+tot+' — '+t('cmiss');}
+  const btn=$('cnxt');if(btn)btn.disabled=!ok;
+}
+
+/* STEP 3: SIGN */
+function stepSign(){
+  const e=S.entry;
+  const today=new Date().toISOString().split('T')[0];
+  return`<div class="card">
+    <div class="sh" style="padding-top:0">${t('signtit')}</div>
+    <div class="sv" style="margin-bottom:14px">
+      <div class="av">${ini(e.author)}</div>
+      <div><div style="font-weight:600;font-size:14px">${e.author}</div>
+        <div style="font-size:12px;color:var(--tx2)">${e.authorTitle||''} · ${S.user?.institution||''}</div></div>
+    </div>
+    <div class="fg"><label>${t('signdate')}</label><input type="date" value="${today}" class="ro" readonly></div>
+    <div class="ci" style="border:none;background:var(--bg);border-radius:var(--rsm);padding:12px;margin-bottom:12px">
+      <input type="checkbox" id="sconf" onchange="$('sbtn').disabled=!this.checked">
+      <div class="cx">${t('signconf')}</div>
+    </div>
+    <div class="sb si" style="font-size:12px">🔐 ${t('sealed')}</div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn btnp bw" id="sbtn" disabled onclick="saveEntry()">${t('signbtn')}</button>
+  </div>`;
+}
+async function saveEntry(){
+  const e=S.entry;
+  e.signed=true;e.signedAt=now();
+  e.hash=await sha256(JSON.stringify({...e,images:[]}));
+  const id=await db.entries.add(e);
+  S.entry=null;S.ocrTxt='';_ocrImg=null;
+  toast('✓ '+t('signed'));
+  setTimeout(()=>{location.hash=`#e/${id}`;},300);
+}
+async function sha256(str){
+  try{
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  }catch{return'unavailable';}
+}
+
+/* ── ENTRY VIEW ───────────────────────────────────────────────────────────── */
+async function renderEntry(id){
+  const e=await db.entries.get(id);if(!e){history.back();return;}
+  const nm=NORMS[e.norm]||NORMS.GLP;
+  function row(lbl,val){if(!val&&val!==0)return'';return`
+    <div style="padding:5px 0;border-bottom:1px solid var(--bdr)">
+      <span style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em">${lbl}</span>
+      <div style="font-size:13px;margin-top:2px">${val}</div>
+    </div>`;}
+  function sec(lbl,body){return`<div class="sh">${lbl}</div>${body}`;}
+  const matT=e.materials?.filter(m=>m.name).length?`<table class="mt"><thead><tr>
+    <th>${t('mn')}</th><th>${t('mq')}</th><th>${t('ml')}</th><th>${t('mx')}</th><th>${t('ms')}</th>
+  </tr></thead><tbody>${e.materials.filter(m=>m.name).map(m=>`<tr><td>${m.name}</td><td>${m.qty}</td><td>${m.lot}</td><td>${m.exp}</td><td>${m.supplier}</td></tr>`).join('')}</tbody></table>`:'';
+  const eqT=e.equipment?.filter(q=>q.name).length?`<table class="mt"><thead><tr>
+    <th>${t('en2')}</th><th>${t('em')}</th><th>${t('ec')}</th>
+  </tr></thead><tbody>${e.equipment.filter(q=>q.name).map(q=>`<tr><td>${q.name}</td><td>${q.model}</td><td>${q.cal||t('nocal')}</td></tr>`).join('')}</tbody></table>`:'';
+  render(shell(`
+    <div class="np" style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <button class="ib" onclick="history.back()">←</button>
+      <div style="flex:1;font-size:15px;font-weight:700;font-family:monospace">${e.entryNum}</div>
+      <button class="btn bsm np" onclick="doExportPDF(${id})">↓ PDF</button>
+      <button class="btn bsm np" onclick="window.print()">🖨</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+        <div style="flex:1"><div style="font-size:17px;font-weight:700;line-height:1.3;margin-bottom:6px">${e.title||''}</div>
+          <span class="bdg ${nm.cls}">${nm.label}</span>
+          ${e.signed?`<span class="bdg" style="background:var(--cgl);color:var(--cg);margin-left:5px">✓ ${L==='es'?'Firmada':'Signed'}</span>`:''}
+        </div>
+      </div>
+      <div class="sh" style="padding-top:0">${t('header')}</div>
+      <div class="g2" style="gap:8px">
+        ${row(t('eid'),e.entryNum)}${row(t('edate'),fd(e.date))}
+        ${row(t('eauth'),e.author)}${row(t('eprj'),e.projectName)}
+        ${e.norm==='GMP'?row(t('batch'),e.batch):''}
+        ${e.norm==='GMP'?row(t('pcode'),e.productCode):''}
+        ${e.norm==='ISO'?row(t('docn'),e.docNum):''}
+        ${e.norm==='ISO'?row(t('procref'),e.processRef):''}
+      </div>
+      ${e.objective?sec(t('eobj'),`<p style="font-size:13px;white-space:pre-wrap;line-height:1.6">${e.objective}</p>`):''}
+      ${matT?sec(t('mats'),matT):''}
+      ${eqT?sec(t('equip'),eqT):''}
+      ${e.env?.temp||e.env?.hum?sec(t('env'),`<p style="font-size:13px">${e.env.temp?t('et2')+': '+e.env.temp+'°C':''} ${e.env.hum?'· '+t('eh')+': '+e.env.hum+'%':''} ${e.env.pressure?'· '+t('ep')+': '+e.env.pressure+' kPa':''}</p>`):''}
+      ${e.procedure?sec(t('proc'),`<p style="font-size:13px;white-space:pre-wrap;line-height:1.6">${e.procedure}</p>`):''}
+      ${e.observations?sec(t('obs'),`<p style="font-size:13px;white-space:pre-wrap;line-height:1.6">${e.observations}</p>`):''}
+      ${e.images?.length?`<details style="border:1px solid var(--bdr);border-radius:var(--rsm);margin:8px 0;overflow:hidden">
+        <summary style="padding:10px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:6px;list-style:none;-webkit-appearance:none;user-select:none">
+          <span>📎</span>
+          <span>${L==='es'?'Imagen adjunta':'Attached image'} · ${e.images.length} ${L==='es'?'archivo':'file'}${e.images.length>1?'s':''}</span>
+          <span style="margin-left:auto;font-size:10px;color:var(--tx3)">${L==='es'?'▾ desplegar':'▾ expand'}</span>
+        </summary>
+        <div style="padding:4px 12px 12px"><img src="${e.images[0]}" class="ip" style="margin:8px 0 0"></div>
+      </details>`:''}
+      ${e.deviations?sec(t('dev'),`<p style="font-size:13px;white-space:pre-wrap">${e.deviations}</p>`):''}
+      ${e.conclusions?sec(t('conc'),`<p style="font-size:13px;white-space:pre-wrap">${e.conclusions}</p>`):''}
+      ${e.references?sec(t('refs'),`<p style="font-size:13px;white-space:pre-wrap">${e.references}</p>`):''}
+      ${e.signed?`<div class="sh">${t('signtit')}</div>
+        <div class="sv">
+          <div class="av">${ini(e.author)}</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:14px">${e.author}</div>
+            <div style="font-size:12px;color:var(--tx2)">${fd(e.signedAt)}</div></div>
+          <div style="font-size:9px;font-family:monospace;color:var(--tx3);max-width:100px;overflow:hidden;word-break:break-all;line-height:1.3">${e.hash?.slice(0,20)}…</div>
+        </div>`:''}
+    </div>`));
+}
+
+/* ── PDF EXPORT ───────────────────────────────────────────────────────────── */
+async function doExportPDF(id){
+  const e=await db.entries.get(id);if(!e)return;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const nm=NORMS[e.norm]||NORMS.GLP;
+  let y=22,lm=18,maxW=174;
+  function nl(txt,sz=10,bold=false,color='#1A1A18'){
+    doc.setFontSize(sz);doc.setFont('helvetica',bold?'bold':'normal');doc.setTextColor(color);
+    const ls=doc.splitTextToSize(String(txt||'—'),maxW);
+    ls.forEach(l=>{if(y>275){doc.addPage();y=18;}doc.text(l,lm,y);y+=sz*0.44;});y+=1.5;
+  }
+  function sec(lbl){
+    y+=3;doc.setFillColor(83,74,183);doc.rect(lm,y-3.5,maxW,6.5,'F');
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor('#FFFFFF');
+    doc.text(lbl.toUpperCase(),lm+2,y+0.5);y+=7;doc.setTextColor('#1A1A18');
+  }
+  // Header band
+  doc.setFillColor(238,237,254);doc.rect(0,0,210,22,'F');
+  nl('LabLog — '+t('certrec'),13,true,'#534AB7');
+  nl(`${nm.label} · ${nm.full[L]} · ${e.entryNum}`,8,false,'#534AB7');
+  y=26;
+  sec(t('header'));
+  nl(`${t('eid')}: ${e.entryNum}   ${t('edate')}: ${fd(e.date)}`);
+  nl(`${t('eauth')}: ${e.author}   ${t('eprj')}: ${e.projectName}`);
+  nl(`${t('etit')}: ${e.title}`);
+  if(e.norm==='GMP'){nl(`${t('batch')}: ${e.batch}   ${t('pcode')}: ${e.productCode}   ${t('op')}: ${e.operator}`);}
+  if(e.norm==='ISO'){nl(`${t('docn')}: ${e.docNum}   ${t('procref')}: ${e.processRef}   ${t('rev')}: ${e.revision}`);}
+  if(e.objective){sec(t('eobj'));nl(e.objective);}
+  if(e.materials?.filter(m=>m.name).length){
+    sec(t('mats'));
+    e.materials.filter(m=>m.name).forEach(m=>nl(`• ${m.name} | ${t('mq')}: ${m.qty} | ${t('ml')}: ${m.lot} | ${t('mx')}: ${m.exp} | ${m.supplier}`));
+  }
+  if(e.equipment?.filter(q=>q.name).length){
+    sec(t('equip'));
+    e.equipment.filter(q=>q.name).forEach(q=>nl(`• ${q.name} | ${q.model} | ${t('ec')}: ${q.cal||t('nocal')}`));
+  }
+  if(e.env?.temp){sec(t('env'));nl(`${t('et2')}: ${e.env.temp}°C  ·  ${t('eh')}: ${e.env.hum}%  ·  ${t('ep')}: ${e.env.pressure} kPa`);}
+  if(e.procedure){sec(t('proc'));nl(e.procedure);}
+  if(e.observations){sec(t('obs'));nl(e.observations);}
+  if(e.deviations){sec(t('dev'));nl(e.deviations);}
+  if(e.conclusions){sec(t('conc'));nl(e.conclusions);}
+  if(e.references){sec(t('refs'));nl(e.references);}
+  // Checklist
+  const chkNm=NORMS[e.norm]||NORMS.GLP;
+  if(e.checklist&&Object.keys(e.checklist).length){
+    sec(t('chktit')+' — '+chkNm.label);
+    chkNm.chk.forEach(c=>nl(`${e.checklist[c.id]?'[✓]':'[ ]'} ${c[L]}`));
+  }
+  if(e.signed){
+    sec(t('signtit'));
+    nl(`${e.author} · ${e.authorTitle||''}`);
+    nl(fd(e.signedAt));
+    nl(`SHA-256: ${e.hash}`,7,false,'#888780');
+  }
+  // Photographic evidence — own page so it never interrupts text flow
+  if(e.images?.length){
+    doc.addPage();
+    y=18;
+    doc.setFillColor(83,74,183);doc.rect(lm,y-3.5,maxW,6.5,'F');
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor('#FFFFFF');
+    doc.text((L==='es'?'EVIDENCIA FOTOGRÁFICA':'PHOTOGRAPHIC EVIDENCE'),lm+2,y+0.5);
+    y+=10;doc.setTextColor('#1A1A18');
+    try{
+      const imgData=e.images[0];
+      const fmt=imgData.startsWith('data:image/png')?'PNG':'JPEG';
+      const iw=maxW, ih=Math.min(maxW*0.75,270-y);
+      doc.addImage(imgData,fmt,lm,y,iw,ih);
+    }catch(_){
+      doc.setFontSize(9);doc.setFont('helvetica','normal');
+      doc.text(L==='es'?'[Imagen no embebida — formato no soportado]':'[Image not embedded — unsupported format]',lm,y+10);
+    }
+  }
+  const pg=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pg;i++){
+    doc.setPage(i);doc.setFontSize(7);doc.setTextColor('#BBBBBB');
+    doc.text(`LabLog · ${t('genon')} ${fd(now())} · ${i}/${pg}`,lm,290);
+    doc.text(`Integrity: ${e.hash?.slice(0,40)||''}`,lm,293);
+  }
+  doc.save(`LabLog_${e.entryNum}.pdf`);
+  toast('✓ '+t('pdfexp'));
+}
+
+/* ── SETTINGS ─────────────────────────────────────────────────────────────── */
+function renderCfg(){
+  const u=S.user||{};
+  render(shell(`<div style="font-size:19px;font-weight:700;margin-bottom:16px">${t('cfg')}</div>
+  <div class="card">
+    <div class="sh" style="padding-top:0">${L==='es'?'Perfil':'Profile'}</div>
+    <div class="fg"><label>${t('uname')}</label><input id="sn" value="${esc(u.name||'')}"></div>
+    <div class="fg"><label>${t('utit')}</label><input id="st" value="${esc(u.title||'')}"></div>
+    <div class="fg"><label>${t('uinst')}</label><input id="si" value="${esc(u.institution||'')}"></div>
+    <div class="fg"><label>${t('dnorm')}</label>
+      <select id="sno">${Object.entries(NORMS).map(([k,v])=>`<option value="${k}" ${u.norm===k?'selected':''}>${v.label} — ${v.full[L]}</option>`).join('')}</select></div>
+    <div class="fg"><label>${t('lang')}</label>
+      <select id="sl"><option value="es" ${L==='es'?'selected':''}>Español</option><option value="en" ${L==='en'?'selected':''}>English</option></select></div>
+    <button class="btn btnp bw" onclick="saveCfg()">${t('savecfg')}</button>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="sh" style="padding-top:0">${L==='es'?'Datos':'Data'}</div>
+    <button class="btn bw" style="margin-bottom:8px" onclick="expAll()">↓ ${t('expdata')}</button>
+    <label class="btn bw" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+      ↑ ${t('impdata')}<input type="file" accept=".json" style="display:none" onchange="impAll(event)">
+    </label>
+    <button class="btn btnd bw" style="margin-top:8px" onclick="clrAll()">${t('clrdata')}</button>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="sh" style="padding-top:0">${t('about')}</div>
+    <p style="font-size:13px;color:var(--tx2)">LabLog v1.0 MVP · 100% Client-Side</p>
+    <p style="font-size:12px;color:var(--tx3);margin-top:4px">${t('nosrv')}</p>
+    <p style="font-size:12px;color:var(--tx3);margin-top:4px">${t('complies')}: GLP (OCDE/FDA) · GMP (ICH Q7 / EU GMP Annex 11) · ISO 9001:2015</p>
+  </div>`));
+}
+async function saveCfg(){
+  L=$('sl').value;localStorage.setItem('ll_lang',L);
+  S.user={...S.user,name:$('sn').value,title:$('st').value,institution:$('si').value,norm:$('sno').value,lang:L};
+  await db.settings.put({key:'user',value:S.user});
+  toast('✓ '+t('cfgsaved'));renderCfg();
+}
+async function expAll(){
+  const prjs=await db.projects.toArray();
+  const ents=await db.entries.toArray();
+  const blob=new Blob([JSON.stringify({user:S.user,projects:prjs,entries:ents,exported:now()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`LabLog_backup_${new Date().toISOString().split('T')[0]}.json`;a.click();
+}
+async function impAll(ev){
+  const f=ev.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.projects)await db.projects.bulkPut(d.projects);
+    if(d.entries)await db.entries.bulkPut(d.entries);
+    if(d.user){S.user=d.user;await db.settings.put({key:'user',value:d.user});}
+    await loadPrjs();toast('✓ '+t('imported'));location.hash='#home';
+  }catch{toast('⚠ Error al importar');}
+}
+async function clrAll(){
+  if(!confirm(t('clrconf')))return;
+  await db.entries.clear();await db.projects.clear();
+  await loadPrjs();toast(t('cleared'));location.hash='#home';
+}
+
+/* ── SEARCH ───────────────────────────────────────────────────────────────── */
+function renderSearch(){
+  render(shell(`<div style="font-size:19px;font-weight:700;margin-bottom:12px">${t('search')}</div>
+    <input id="sq" placeholder="${t('searchph')}" oninput="doSearch(this.value)" autofocus style="margin-bottom:12px">
+    <div id="sr"></div>`));
+}
+async function doSearch(q){
+  if(!q.trim()){$('sr').innerHTML='';return;}
+  const lo=q.toLowerCase();
+  const all=await db.entries.toArray();
+  const hits=all.filter(e=>
+    (e.title||'').toLowerCase().includes(lo)||
+    (e.observations||'').toLowerCase().includes(lo)||
+    (e.procedure||'').toLowerCase().includes(lo)||
+    (e.entryNum||'').toLowerCase().includes(lo)||
+    (e.materials||[]).some(m=>(m.name||'').toLowerCase().includes(lo))
+  );
+  $('sr').innerHTML=hits.length?hits.map(e=>`
+    <div class="ei" onclick="location.hash='#e/${e.id}'">
+      <div class="en">${e.entryNum}</div>
+      <div class="eb"><div class="et">${e.title||''}</div>
+        <div class="em">${fd(e.date)} · ${e.projectName||''}</div></div>
+    </div>`).join(''):
+    `<div style="color:var(--tx3);font-size:14px;text-align:center;padding:32px">${t('nores')}</div>`;
+}
+
+/* ── PROJECT PICKER ───────────────────────────────────────────────────────── */
+function renderPrjPicker(){
+  render(shell(`<div style="font-size:17px;font-weight:700;margin-bottom:14px">${t('newentry')}</div>
+    <p style="font-size:14px;color:var(--tx2);margin-bottom:12px">${t('selprj')}</p>
+    ${S.projects.map(p=>`
+      <div class="card" style="cursor:pointer;margin-bottom:8px" onclick="S.curPrj=${p.id};initEntry().then(()=>renderStep(0))">
+        <div class="ch"><div class="ct">${p.name}</div>
+          <span class="bdg ${(NORMS[p.norm]||NORMS.GLP).cls}">${NORMS[p.norm]?.label||'GLP'}</span></div>
+      </div>`).join('')}
+    ${!S.projects.length?`<div class="empty"><div class="eic">📁</div><div>${t('noproj')}</div></div>`:''}
+    <button class="btn bw" style="margin-top:10px" onclick="location.hash='#newprj'">+ ${t('newprj')}</button>`));
+}
+
+/* ── MISC ─────────────────────────────────────────────────────────────────── */
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>

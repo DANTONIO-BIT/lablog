@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sur: #FFFFFF;
+  --bg:  #F7F6F2;
+  --bdr: #E2DFD6;
+  --tx1: #1A1A18;
+  --tx2: #5F5E5A;
+  --tx3: #9B9990;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sur: #242422;
+    --bg:  #1A1A18;
+    --bdr: #383836;
+    --tx1: #F0EEE8;
+    --tx2: #A8A6A0;
+    --tx3: #646260;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  @apply font-sans text-[15px] leading-[1.55];
+  background: var(--bg);
+  color: var(--tx1);
+  min-height: 100dvh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bdr); border-radius: 4px; }
+
+/* Print */
+@media print {
+  .no-print { display: none !important; }
+  .card { break-inside: avoid; border: none !important; box-shadow: none !important; }
+}
+
+/* Page transition */
+.page-enter { animation: fadeUp .18s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Details toggle */
+details summary::-webkit-details-marker { display: none; }
+details summary { list-style: none; }
